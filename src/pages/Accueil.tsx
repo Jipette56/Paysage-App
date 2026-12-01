@@ -9,7 +9,7 @@ import {
   useReglages,
 } from '../lib/store';
 import { chiffrer } from '../lib/chiffrage';
-import Plan, { fenetreDe } from '../composants/Plan';
+import Plan, { diametreMaxDe, fenetreDe } from '../composants/Plan';
 import { euro, fmt } from '../composants/Calc';
 
 function Vignette({ projet }: { projet: Projet }) {
@@ -23,6 +23,7 @@ function Vignette({ projet }: { projet: Projet }) {
       forme={projet.forme}
       plantes={projet.plantes}
       fenetre={fenetre}
+      diametreMax={diametreMaxDe(projet)}
       grille={false}
       etiquettes={false}
       echelle={false}

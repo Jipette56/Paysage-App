@@ -95,10 +95,10 @@ const OPTIONS_TAUX: { valeur: Taux; label: string }[] = [
 ];
 
 const EXPLICATION: Record<Taux, string> = {
-  '20': 'Taux normal : création de jardin, plantations, engazonnement, travaux neufs. C\'est le cas général en espaces verts.',
-  '10': 'Taux intermédiaire : certains travaux d\'amélioration ou d\'entretien sur un logement achevé depuis plus de 2 ans. Les travaux de jardin en sont pour l\'essentiel exclus : vérifiez l\'éligibilité avant de l\'appliquer.',
-  '5.5': 'Taux réduit : réservé à des cas particuliers définis par la loi. À n\'utiliser qu\'après vérification avec votre comptable.',
-  '0': 'Pas de TVA facturée : autoliquidation en sous-traitance (le donneur d\'ordre déclare la TVA) ou franchise en base. La facture doit porter la mention correspondante.',
+  '20': "Taux normal : création de jardin, plantations, engazonnement, travaux neufs. C'est le cas général en espaces verts.",
+  '10': "Taux intermédiaire : certains travaux d'amélioration ou d'entretien sur un logement achevé depuis plus de 2 ans. Les travaux de jardin en sont pour l'essentiel exclus : vérifiez l'éligibilité avant de l'appliquer.",
+  '5.5': "Taux réduit : réservé à des cas particuliers définis par la loi. À n'utiliser qu'après vérification avec votre comptable.",
+  '0': "Pas de TVA facturée : autoliquidation en sous-traitance (le donneur d'ordre déclare la TVA) ou franchise en base. La facture doit porter la mention correspondante.",
 };
 
 const DEFAUT: EntreesTva = {

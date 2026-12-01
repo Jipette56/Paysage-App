@@ -137,11 +137,14 @@ export function haricot(longueur: number, largeur: number, n = 40): Point[] {
     // Sur la moitié haute, le bord rentre au milieu : c'est le creux du haricot.
     const creux = Math.sin(a) > 0 ? 1 - 0.6 * Math.sin(a) * Math.sin(a) : 1;
     pts.push({
-      x: arrondi(longueur / 2 + (Math.cos(a) * longueur) / 2, 3),
-      y: arrondi(largeur / 2 - (Math.sin(a) * largeur * creux) / 2, 3),
+      x: longueur / 2 + (Math.cos(a) * longueur) / 2,
+      y: -(Math.sin(a) * creux) / 2,
     });
   }
-  return pts;
+  // Le creux réduit la hauteur : on remet la forme à la largeur demandée.
+  const b = boite(pts);
+  const k = b.hauteur > 0 ? largeur / b.hauteur : 1;
+  return pts.map((p) => ({ x: arrondi(p.x, 3), y: arrondi((p.y - b.minY) * k, 3) }));
 }
 
 export function arrondi(n: number, decimales = 2): number {

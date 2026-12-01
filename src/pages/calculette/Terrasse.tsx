@@ -243,12 +243,13 @@ function SchemaPlan(props: { e: EntreesTerrasse; s: SortiesTerrasse }) {
   if (!(s.surface > 0)) return null;
 
   const W = 340;
-  const H = 250;
   const margeG = 44;
   const margeH = 26;
-  const ech = Math.min((W - margeG - 16) / longueur, (H - margeH - 30) / largeur); // px par m
+  const ech = Math.min((W - margeG - 16) / longueur, 230 / largeur); // px par m
   const w = longueur * ech;
   const h = largeur * ech;
+  // La hauteur du dessin suit la terrasse, légende comprise.
+  const H = Math.round(margeH + h + 30);
   const x0 = margeG + (W - margeG - 16 - w) / 2;
   const y0 = margeH;
   const horizontal = e.sens !== 'largeur'; // lames dessinées à l'horizontale
@@ -355,14 +356,26 @@ function SchemaPlan(props: { e: EntreesTerrasse; s: SortiesTerrasse }) {
         <text x={39} y={H - 6} fontSize="10" fill="var(--encre)">
           lambourdes
         </text>
-        <line x1={112} y1={H - 10} x2={134} y2={H - 10} stroke="var(--accent)" strokeWidth="1.4" strokeDasharray="2 2" />
-        <text x={139} y={H - 6} fontSize="10" fill="var(--encre)">
-          doublées
-        </text>
-        <circle cx={204} cy={H - 10} r="1.9" fill="var(--encre)" />
-        <text x={211} y={H - 6} fontSize="10" fill="var(--encre)">
+        <circle cx={112} cy={H - 10} r="1.9" fill="var(--encre)" />
+        <text x={119} y={H - 6} fontSize="10" fill="var(--encre)">
           plots
         </text>
+        {s.lignesDoublees > 0 && (
+          <>
+            <line
+              x1={160}
+              y1={H - 10}
+              x2={182}
+              y2={H - 10}
+              stroke="var(--accent)"
+              strokeWidth="1.4"
+              strokeDasharray="2 2"
+            />
+            <text x={187} y={H - 6} fontSize="10" fill="var(--encre)">
+              lambourdes doublées
+            </text>
+          </>
+        )}
       </svg>
     </div>
   );

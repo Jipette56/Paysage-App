@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aire, aleatoire, dansPolygone, distanceAuBord, ellipse, haricot, perimetre, rectangle } from './geometrie';
+import { aire, aleatoire, boite, dansPolygone, distanceAuBord, ellipse, haricot, perimetre, rectangle } from './geometrie';
 
 describe('géométrie', () => {
   it('mesure un rectangle', () => {
@@ -12,10 +12,13 @@ describe('géométrie', () => {
     expect(aire(ellipse(4, 2, 72))).toBeCloseTo(Math.PI * 2 * 1, 1);
   });
 
-  it('dessine un haricot plus petit que son ovale, sans se recouper', () => {
+  it('dessine un haricot aux dimensions demandées', () => {
     const h = haricot(6, 3);
+    const b = boite(h);
+    expect(b.largeur).toBeCloseTo(6, 2);
+    expect(b.hauteur).toBeCloseTo(3, 2);
     expect(aire(h)).toBeGreaterThan(6);
-    expect(aire(h)).toBeLessThan(aire(ellipse(6, 3)));
+    expect(aire(h)).toBeLessThan(18);
   });
 
   it('sait si un point est dans le polygone', () => {

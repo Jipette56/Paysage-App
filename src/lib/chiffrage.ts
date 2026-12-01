@@ -2,7 +2,7 @@
 // frais généraux, marge et lignes de devis.
 import type { Plante, Projet, Reglages } from './types';
 import { aire, perimetre } from './geometrie';
-import { conditionnement, plante as chercherPlante } from './composition';
+import { bulbeSec, conditionnement, plante as chercherPlante } from './composition';
 
 /** Temps de plantation d'un sujet, en minutes, selon son conditionnement. */
 export function minutesPlantation(contenance: number): number {
@@ -67,6 +67,7 @@ export interface Chiffrage {
 }
 
 const cents = (n: number) => Math.round(n * 100) / 100;
+const minuscule = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** Compte les plantes posées sur le plan, espèce par espèce. */
 export function compter(projet: Projet, reglages: Reglages): Comptage[] {
@@ -148,11 +149,14 @@ export function chiffrer(projet: Projet, reglages: Reglages): Chiffrage {
   for (const c of comptage) {
     ajouter(
       'vegetaux',
-      `Fourniture et plantation — ${c.plante.nomLatin} (${conditionnement(c.plante).toLowerCase()})`,
+      `Fourniture et plantation — ${c.plante.nomLatin} (${minuscule(conditionnement(c.plante))})`,
       'u',
       c.quantite,
       c.quantite * c.prixAchat,
-      c.quantite * minutesPlantation(c.plante.contenance) * reglages.coefPlantation,
+      c.quantite *
+        // Un bulbe sec se plante au plantoir, bien plus vite qu'un godet.
+        (bulbeSec(c.plante) ? 0.5 : minutesPlantation(c.plante.contenance)) *
+        reglages.coefPlantation,
     );
   }
   ajouter(

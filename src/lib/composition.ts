@@ -68,12 +68,12 @@ export function proposerPalette(projet: Projet, graine = 1): LignePalette[] {
   const alea = aleatoire(graine * 7919 + 13);
   const surface = aire(projet.forme);
   const candidates = plantesCompatibles(projet).filter(
-    (p) =>
-      p.type !== 'arbre' &&
-      p.type !== 'grimpante' &&
-      // Un sujet ne doit pas occuper à lui seul plus du tiers du massif.
-      Math.pow(p.largeur / 100, 2) <= Math.max(0.5, surface / 3),
+    (p) => p.type !== 'arbre' && p.type !== 'grimpante',
   );
+  // Un sujet ne doit pas écraser le massif : ni trop large, ni trop haut pour sa taille.
+  const aLaMesure = (p: Plante) =>
+    Math.pow(p.largeur / 100, 2) <= Math.max(0.5, surface / 10) &&
+    p.hauteur <= (surface < 12 ? 150 : surface < 40 ? 220 : 400);
   const vise = effectifs(surface);
   const moisCouverts = new Set<number>();
   const choisies: Plante[] = [];
@@ -96,8 +96,12 @@ export function proposerPalette(projet: Projet, graine = 1): LignePalette[] {
   const roles: Role[] = ['structure', 'masse', 'ponctuation', 'couvre-sol'];
   for (const role of roles) {
     for (let i = 0; i < vise[role]; i++) {
-      const reste = candidates.filter((p) => p.role === role && !choisies.includes(p));
-      if (reste.length === 0) break;
+      const duRole = candidates.filter((p) => p.role === role && !choisies.includes(p));
+      if (duRole.length === 0) break;
+      // Dans un lieu difficile, faute de sujet à la mesure, on prend les plus petits.
+      const mesures = duRole.filter(aLaMesure);
+      const reste =
+        mesures.length > 0 ? mesures : [...duRole].sort((x, y) => x.largeur - y.largeur).slice(0, 3);
       const meilleure = reste
         .map((p) => ({ p, n: note(p) }))
         .sort((a, b) => b.n - a.n)[0].p;
@@ -174,8 +178,14 @@ export function proposerHaie(projet: Projet, graine = 1): LignePalette[] {
   return choix.map((p) => ({ planteId: p.id, part: 1 }));
 }
 
+/** Un bulbe vendu sec, à l'unité, et non en pot. */
+export function bulbeSec(p: Pick<Plante, 'type' | 'contenance' | 'prixAchat'>): boolean {
+  return p.type === 'bulbe' && p.contenance <= 0.5 && p.prixAchat < 1.5;
+}
+
 /** Libellé du conditionnement à partir de la contenance en litres. */
-export function conditionnement(p: Pick<Plante, 'contenance'>): string {
+export function conditionnement(p: Pick<Plante, 'type' | 'contenance' | 'prixAchat'>): string {
+  if (bulbeSec(p)) return 'Bulbe sec';
   if (p.contenance <= 0.5) return 'Godet 9 cm';
   return `Conteneur ${String(p.contenance).replace('.', ',')} L`;
 }

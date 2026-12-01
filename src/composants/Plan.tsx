@@ -1,9 +1,10 @@
 // Le plan de plantation, dessiné à l'échelle en SVG.
 // Les coordonnées du projet sont en mètres ; le dessin travaille en centimètres.
 import { useRef } from 'react';
-import type { Plante, PlantePlacee, Point } from '../lib/types';
+import type { Plante, PlantePlacee, Point, Projet } from '../lib/types';
 import { boite } from '../lib/geometrie';
 import { plante as chercherPlante } from '../lib/composition';
+import { diametre } from '../lib/placement';
 
 export interface Fenetre {
   x: number;
@@ -27,15 +28,25 @@ export function fenetreDe(forme: Point[], marge = 0.6): Fenetre {
 export function tronconsHaie(longueur: number, largeurBande: number, pas = 12): Fenetre[] {
   const troncons: Fenetre[] = [];
   const marge = 0.5;
+  // Tous les tronçons ont la même largeur : l'échelle reste la même d'une ligne à l'autre.
+  const portee = Math.min(pas, Math.max(1, longueur));
   for (let x = 0; x < longueur - 0.01; x += pas) {
     troncons.push({
       x: x - marge,
       y: -marge - 0.3,
-      largeur: Math.min(pas, longueur - x) + marge * 2,
+      largeur: portee + marge * 2,
       hauteur: largeurBande + marge * 2 + 0.6,
     });
   }
   return troncons.length > 0 ? troncons : [fenetreDe([{ x: 0, y: 0 }], 1)];
+}
+
+/**
+ * En haie, les sujets sont taillés : on les dessine à l'espacement de
+ * plantation, pas à leur envergure d'arbre libre.
+ */
+export function diametreMaxDe(projet: Pick<Projet, 'type' | 'haie'>): number | undefined {
+  return projet.type === 'haie' ? Math.max(0.4, projet.haie.espacement * 1.1) : undefined;
 }
 
 export function couleurPlante(p: Plante): { fond: string; bord: string } {
@@ -59,6 +70,8 @@ interface Props {
   /** Clic sur une zone vide du plan. */
   onClicVide?: (p: Point) => void;
   titre?: string;
+  /** Diamètre maximal dessiné, en mètres (haies). */
+  diametreMax?: number;
 }
 
 const CM = 100;
@@ -68,6 +81,7 @@ export default function Plan(props: Props) {
   const glisse = useRef<{ id: string; bouge: boolean } | null>(null);
   const f = props.fenetre ?? fenetreDe(props.forme);
   const interactif = Boolean(props.onDeplacer || props.onSelection);
+  const diam = (p: Plante) => Math.min(diametre(p), props.diametreMax ?? Infinity);
 
   const versMetres = (e: { clientX: number; clientY: number }): Point | null => {
     const el = svg.current;
@@ -119,12 +133,12 @@ export default function Plan(props: Props) {
   const tries = visibles
     .map((pl) => ({ pl, fiche: chercherPlante(pl.planteId) }))
     .filter((v): v is { pl: PlantePlacee; fiche: Plante } => Boolean(v.fiche))
-    .sort((a, b) => b.fiche.largeur - a.fiche.largeur);
+    .sort((a, b) => diam(b.fiche) - diam(a.fiche));
 
   const barre = f.largeur > 30 ? 5 : f.largeur > 8 ? 2 : 1;
   const barreX = (f.x + 0.25) * CM;
   const barreY = (f.y + f.hauteur - 0.25) * CM;
-  const corpsTexte = Math.max(9, Math.min(f.largeur, f.hauteur * 2) * 1.6);
+  const corpsTexte = Math.max(9, Math.min(f.largeur, f.hauteur * 4) * 1.5);
 
   return (
     <svg
@@ -170,10 +184,11 @@ export default function Plan(props: Props) {
       )}
       {tries.map(({ pl, fiche }) => {
         const c = couleurPlante(fiche);
-        const rayon = (fiche.largeur / 2) * 0.92;
+        const rayon = diam(fiche) * 50 * 0.92;
         const choisi = props.selection?.has(pl.id);
         const code = props.codes?.get(pl.planteId);
-        const taille = Math.min(rayon * 0.9, corpsTexte);
+        // Même une petite plante garde son code, en plus petit.
+        const taille = Math.max(corpsTexte * 0.5, Math.min(rayon * 0.9, corpsTexte));
         return (
           <g
             key={pl.id}
@@ -191,12 +206,16 @@ export default function Plan(props: Props) {
               cx={pl.x * CM}
               cy={pl.y * CM}
               r={rayon}
-              fill={c.fond}
-              fillOpacity={0.72}
+              fill={c.bord}
+              fillOpacity={0.5}
               stroke={choisi ? '#c2622b' : c.bord}
               strokeWidth={choisi ? 3 : 1.2}
               vectorEffect="non-scaling-stroke"
             />
+            {/* Le feuillage en couronne, la couleur de floraison au cœur. */}
+            {fiche.couleurFleur && (
+              <circle cx={pl.x * CM} cy={pl.y * CM} r={rayon * 0.62} fill={c.fond} fillOpacity={0.85} />
+            )}
             <circle cx={pl.x * CM} cy={pl.y * CM} r={Math.min(2.5, rayon / 3)} fill="#1b2925" />
             {props.etiquettes !== false && code && taille >= 5 && (
               <text

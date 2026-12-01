@@ -120,9 +120,7 @@ export default function Vegetaux() {
               {liste.map((p) => (
                 <tr key={p.id}>
                   <td>
-                    <span style={{ display: 'inline-block', transform: 'scale(0.7)', margin: -5 }}>
-                      <Pastille p={p} />
-                    </span>
+                    <Pastille p={p} taille={24} />
                   </td>
                   <td>
                     <div className="nom-latin">{p.nomLatin}</div>

@@ -16,7 +16,7 @@ import {
   periodeFloraison,
 } from '../../lib/libelles';
 import { MODES } from '../../lib/placement';
-import Plan, { tronconsHaie } from '../../composants/Plan';
+import Plan, { diametreMaxDe, tronconsHaie } from '../../composants/Plan';
 import { euro, fmt } from '../../composants/Calc';
 import { heuresLisibles } from './EtapeChiffrage';
 import { idsDuPlan } from './EtapePlan';
@@ -118,14 +118,22 @@ function DocPlan({ projet, reglages, c }: { projet: Projet; reglages: Reglages; 
       </Entete>
       {projet.type === 'haie' ? (
         tronconsHaie(projet.haie.longueur, projet.haie.largeurBande).map((f, i) => (
-          <Plan key={i} forme={projet.forme} plantes={projet.plantes} codes={codes} fenetre={f} />
+          <Plan
+            key={i}
+            forme={projet.forme}
+            plantes={projet.plantes}
+            codes={codes}
+            fenetre={f}
+            diametreMax={diametreMaxDe(projet)}
+          />
         ))
       ) : (
         <Plan forme={projet.forme} plantes={projet.plantes} codes={codes} />
       )}
       <p className="discret" style={{ marginTop: 6 }}>
-        Quadrillage : maille de 1 m. Chaque cercle est au diamètre adulte ; le point marque
-        l'emplacement du pied.
+        Quadrillage : maille de 1 m. Chaque cercle est{' '}
+        {projet.type === 'haie' ? 'à la largeur de plantation' : 'au diamètre adulte'} ; le point
+        marque l'emplacement du pied.
       </p>
       <h2>Légende et quantités</h2>
       <table className="tableau">
@@ -363,7 +371,9 @@ function DocAnnexe({ projet, reglages, c }: { projet: Projet; reglages: Reglages
           : `Un massif de style ${libelle(STYLES, projet.style).toLowerCase()} (${libelle(CONTEXTES, projet.contexte).toLowerCase()}), composé de ${plantes.length} végétaux choisis pour votre terrain : exposition « ${libelle(EXPOSITIONS, projet.exposition).toLowerCase()} », sol ${libelle(SOLS, projet.sol).toLowerCase()}.`}{' '}
         {moisFleuris > 0 && `Les floraisons se relaient sur ${moisFleuris} mois de l'année. `}
         {persistants > 0 &&
-          `${persistants} végétal${persistants > 1 ? 'x gardent' : ' garde'} son feuillage en hiver.`}
+          (persistants > 1
+            ? `${persistants} végétaux gardent leur feuillage en hiver.`
+            : 'Un végétal garde son feuillage en hiver.')}
       </p>
 
       <h2>Les végétaux</h2>

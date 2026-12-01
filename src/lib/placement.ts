@@ -13,10 +13,19 @@ const RETRAIT = 0.05;
 /** Au-delà, le plan devient illisible et le calcul trop long. */
 export const MAX_PLANTES = 4000;
 
+/**
+ * Diamètre retenu pour planter et pour dessiner, en mètres. Un couvre-sol
+ * s'étale indéfiniment : on le plante bien plus serré que son étalement adulte.
+ */
+export function diametre(p: Plante): number {
+  const d = p.largeur / 100;
+  return p.role === 'couvre-sol' ? Math.min(d, 0.7) : d;
+}
+
 /** Distance de plantation entre deux sujets d'une même espèce, en mètres. */
 export function espacement(p: Plante, densite = 1): number {
   const coef = p.type === 'arbuste' || p.type === 'arbre' ? 0.9 : 0.8;
-  const base = Math.max(0.2, (p.largeur / 100) * coef);
+  const base = Math.max(0.2, diametre(p) * coef);
   return base / Math.sqrt(Math.max(0.2, densite));
 }
 
@@ -227,8 +236,10 @@ function admis(p: Point, poly: Point[]): boolean {
 }
 
 /** Écarte les plantes qui se chevauchent, en restant dans le massif. */
-function relaxer(corps: Corps[], poly: Point[], alea: () => number, tours = 70) {
+function relaxer(corps: Corps[], poly: Point[], alea: () => number) {
   if (corps.length === 0) return;
+  // Assez de tours pour que les plantes gagnent les vides ; moins sur un très grand plan.
+  const tours = corps.length > 2000 ? 90 : corps.length > 800 ? 140 : 220;
   const rMax = corps.reduce((m, c) => Math.max(m, c.r), 0);
   const maille = Math.max(0.1, rMax * 2);
   const b = boite(poly);
@@ -271,7 +282,7 @@ function relaxer(corps: Corps[], poly: Point[], alea: () => number, tours = 70) 
               ey = Math.sin(a);
               d = 1;
             }
-            const pousse = (mini - d) * 0.5;
+            const pousse = (mini - d) * 0.8;
             // Un gros sujet bouge moins qu'un petit.
             const poidsC = o.r / (c.r + o.r);
             const poidsO = c.r / (c.r + o.r);
@@ -375,6 +386,12 @@ export function genererPlan(d: DemandePlan): PlantePlacee[] {
     d.orientation,
     alea,
   );
+  // Des disques serrés au hasard couvrent au mieux 85 % d'une surface. On gonfle chaque
+  // plante un peu au-delà : la pression se répartit et le plan se remplit sans grand vide.
+  const sommeR2 = corps.reduce((somme, c) => somme + c.r * c.r, 0);
+  const gonflement =
+    sommeR2 > 0 ? Math.min(1.25, Math.max(1, Math.sqrt((0.97 * surface) / (Math.PI * sommeR2)))) : 1;
+  for (const c of corps) c.r *= gonflement;
   relaxer(corps, d.forme, alea);
   return corps.map((c, i) => ({
     id: `p${d.graine}-${i}`,

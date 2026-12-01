@@ -17,11 +17,15 @@ import { MOIS, ROLES, TYPES_PLANTE, periodeFloraison } from '../../lib/libelles'
 import { fmt } from '../../composants/Calc';
 import type { PropsEtape } from './PageProjet';
 
-export function Pastille({ p }: { p: Plante }) {
+export function Pastille({ p, taille }: { p: Plante; taille?: number }) {
   return (
     <span
       className="pastille"
-      style={{ background: p.couleurFleur || p.couleurFeuillage, borderColor: p.couleurFeuillage }}
+      style={{
+        background: p.couleurFleur || p.couleurFeuillage,
+        borderColor: p.couleurFeuillage,
+        ...(taille ? { width: taille, height: taille, borderWidth: Math.max(2, taille / 8) } : {}),
+      }}
       aria-hidden
     />
   );

@@ -5,7 +5,7 @@ import { majProjet } from '../../lib/store';
 import { codesPlantes, plante as chercherPlante } from '../../lib/composition';
 import { MAX_PLANTES, MODES, especesDePalette, genererPlan } from '../../lib/placement';
 import { dansPolygone, identifiant } from '../../lib/geometrie';
-import Plan, { tronconsHaie } from '../../composants/Plan';
+import Plan, { diametreMaxDe, tronconsHaie } from '../../composants/Plan';
 import { Pastille } from './EtapeComposition';
 import type { PropsEtape } from './PageProjet';
 
@@ -93,6 +93,7 @@ export default function EtapePlan({ projet }: PropsEtape) {
     plantes,
     codes,
     selection,
+    diametreMax: diametreMaxDe(projet),
     onSelection: (id: string | null, cumul: boolean) => {
       if (id === null) return setSelection(new Set());
       setSelection((s) => {
@@ -160,9 +161,10 @@ export default function EtapePlan({ projet }: PropsEtape) {
         </div>
         {absentes.length > 0 && (
           <p className="avis">
-            La palette a changé depuis ce plan : {absentes.length} végétal
-            {absentes.length > 1 ? 'x ne sont' : " n'est"} pas encore placé
-            {absentes.length > 1 ? 's' : ''}.{' '}
+            La palette a changé depuis ce plan :{' '}
+            {absentes.length > 1
+              ? `${absentes.length} végétaux ne sont pas encore placés.`
+              : "un végétal n'est pas encore placé."}{' '}
             <button type="button" className="btn petit" onClick={() => generer()}>
               Refaire le plan
             </button>
@@ -187,8 +189,11 @@ export default function EtapePlan({ projet }: PropsEtape) {
         )}
         <p className="discret" style={{ marginTop: 10, marginBottom: 0 }}>
           Glissez une plante pour la déplacer. Cliquez pour la sélectionner (Maj + clic pour en
-          sélectionner plusieurs), puis « Suppr » pour la retirer. Chaque cercle est au diamètre
-          adulte. Les quantités et le prix suivent le plan.
+          sélectionner plusieurs), puis « Suppr » pour la retirer.{' '}
+          {estHaie
+            ? 'Chaque cercle est à la largeur de plantation.'
+            : 'Chaque cercle est au diamètre adulte.'}{' '}
+          Les quantités et le prix suivent le plan.
         </p>
       </div>
 
@@ -263,9 +268,7 @@ export default function EtapePlan({ projet }: PropsEtape) {
                     </td>
                     <td>
                       <span className="rangee" style={{ gap: 8, flexWrap: 'nowrap' }}>
-                        <span style={{ transform: 'scale(0.6)', margin: -7 }}>
-                          <Pastille p={p} />
-                        </span>
+                        <Pastille p={p} taille={18} />
                         <span className="nom-latin" style={{ fontSize: '0.88rem' }}>
                           {p.nomLatin}
                         </span>

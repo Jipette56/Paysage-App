@@ -301,7 +301,7 @@ function SchemaPose(props: { long: number; larg: number; joint: number; pose: Po
   // Pour le dessin seulement : on évite les formats trop effilés, illisibles.
   const a = Math.max(long, grand / 12);
   const b = Math.max(larg, grand / 12);
-  const ech = W / (grand * 4.5); // px par cm
+  const ech = W / (grand * 6.4); // px par cm : un peu plus de six éléments dans la largeur
   const j = Math.min(pos(props.joint) / 10, Math.min(a, b) / 3); // joint en cm, borné
   const pasX = (a + j) * ech;
   const pasY = (b + j) * ech;
